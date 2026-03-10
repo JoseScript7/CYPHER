@@ -1,0 +1,29 @@
+{
+  "known_bad_ips": {
+    "45.33.32.156": {"label": "Known Scanner (Nmap.org)", "country": "US", "type": "scanner"},
+    "185.220.101.1": {"label": "TOR Exit Node", "country": "DE", "type": "tor"},
+    "185.220.101.35": {"label": "TOR Exit Node", "country": "DE", "type": "tor"},
+    "185.220.100.252": {"label": "TOR Exit Node", "country": "DE", "type": "tor"},
+    "198.98.56.149": {"label": "Known Botnet C2", "country": "US", "type": "c2"},
+    "45.77.65.211": {"label": "Known Botnet C2", "country": "NL", "type": "c2"},
+    "91.219.236.174": {"label": "Malware Distribution", "country": "RU", "type": "malware"},
+    "5.188.62.214": {"label": "Brute Force Origin", "country": "RU", "type": "bruteforce"},
+    "31.184.198.23": {"label": "Known Botnet C2", "country": "RU", "type": "c2"},
+    "77.247.181.162": {"label": "TOR Exit Node", "country": "NL", "type": "tor"},
+    "104.244.73.93": {"label": "TOR Exit Node", "country": "LU", "type": "tor"},
+    "171.25.193.25": {"label": "TOR Exit Node", "country": "SE", "type": "tor"},
+    "199.195.253.199": {"label": "Spam / Abuse", "country": "US", "type": "spam"},
+    "23.129.64.130": {"label": "TOR Exit Node", "country": "US", "type": "tor"},
+    "209.141.58.146": {"label": "Known Scanner", "country": "US", "type": "scanner"},
+    "178.128.23.9": {"label": "Cryptominer C2", "country": "NL", "type": "c2"},
+    "103.214.146.0": {"label": "Mirai Botnet Infrastructure", "country": "CN", "type": "botnet"},
+    "116.202.120.166": {"label": "Brute Force Origin", "country": "DE", "type": "bruteforce"},
+    "62.210.105.116": {"label": "Known Scanner", "country": "FR", "type": "scanner"}
+  },
+  "suspicious_ports": [4444, 5555, 6666, 6667, 6697, 8080, 8443, 9050, 9150, 31337, 12345, 1337, 65535],
+  "c2_domains": [
+    "evil.corp.test",
+    "c2-server.darknet.test",
+    "malware-drop.test"
+  ]
+}

@@ -1,0 +1,165 @@
+================================================================================
+         P R O B E  —  HACKATHON EVALUATION SCRIPT
+         AI-Driven Deception & Network Investigation Platform
+================================================================================
+
+Total Time: 4 minutes (1 min Problem + 3 min Solution/Demo)
+
+================================================================================
+PART 1 — PROBLEM STATEMENT (1 MINUTE)
+================================================================================
+
+"Every day, hidden AI agents and automated scripts silently scan our networks,
+access our cameras, and exfiltrate data — and traditional security tools
+CANNOT detect them because they look like normal traffic.
+
+The problem we're solving: How do you catch an attacker you cannot see?
+
+When an EC2 instance runs an automated script that scans your entire network
+and accesses every camera on every connected device — there is NO alert,
+NO signature match, NO firewall rule that catches it. The traffic looks
+legitimate. The ports are standard. The protocols are normal.
+
+Our question is: Can we BUILD a system that monitors internal network traffic
+and TRICKS these hidden AI scouts by creating fake internal conversations
+and lure packets that ONLY a machine agent would interact with?
+
+The answer is PROBE — a deception-driven investigation platform that doesn't
+just detect attacks. It TRICKS attackers into revealing themselves."
+
+================================================================================
+PART 2 — OUR SOLUTION: PROBE (3 MINUTES)
+================================================================================
+
+MINUTE 1 — Architecture & Core Innovation
+------------------------------------------
+
+"PROBE is not a traditional IDS. It's a 6-layer deception platform:
+
+Layer 1: Network Sensor — captures every packet in real-time
+Layer 2: Device Attribution — fingerprints every device on the network
+Layer 3: Behavior Detection — AI analyzes traffic patterns for anomalies
+Layer 4: AI DECEPTION ENGINE — this is our core innovation
+Layer 5: Dynamic Honeypots — traps that CHANGE based on attacker behavior
+Layer 6: Forensic Investigation — complete evidence chain for prosecution
+
+The key innovation is Layer 4 — the AI Deception Engine.
+
+Traditional honeypots are STATIC. Attackers know how to detect them.
+Our deception engine is DYNAMIC. It watches attacker behavior in real-time
+and PREDICTS their next target.
+
+If an attacker scans ports 22, 80, then 554 — our AI infers they're looking
+for IoT cameras. It instantly deploys a fake camera server at a realistic IP.
+The attacker connects. We capture everything — their commands, their payloads,
+their intent.
+
+No human would ever discover these fake services. Only automated agents interact
+with them. That's how we catch AI scouts."
+
+MINUTE 2 — Live Demo Walkthrough
+---------------------------------
+
+"Let me show you PROBE running in real-time.
+
+[SHOW DASHBOARD]
+On the main dashboard, you can see our Kibana-style network overview with
+live protocol distribution, traffic volume, and the events table showing
+every packet crossing the network.
+
+[SHOW AI DECEPTION ENGINE PANEL]
+This is the AI Deception Engine panel. On startup, PROBE auto-deployed
+5 camera-specific traps:
+  - RTSP camera on port 554 mimicking a Hikvision IP cam
+  - ONVIF discovery on port 3702 for camera scanning
+  - MJPEG stream on port 8081
+  - Camera admin panel on port 80 with default credentials
+  - Canary credentials — fake API keys and RTSP auth tokens
+
+Every 4 seconds, PROBE injects BAIT PACKETS into the network — fake camera
+traffic that makes these decoy IPs discoverable during network scans.
+
+[SHOW ATTACKER PROFILE]
+When our EC2 attacker script runs, the AI engine builds a real-time
+ATTACKER PROFILE: their tool signatures, their scanning patterns,
+their predicted intent, and a confidence score.
+
+Right now, the AI predicts the attacker is targeting IoT cameras with
+87% confidence — based on sequential port probing of 22 → 80 → 554.
+
+[TRIGGER SIMULATE DETECTION]
+Watch what happens when the automated scanner touches our fake camera...
+
+BOOM — AI SCOUT DETECTED. Source IP flagged. MITRE ATT&CK technique T1595
+mapped. Full evidence captured. The attacker just revealed themselves by
+interacting with something only a machine would find."
+
+MINUTE 3 — Technical Depth & Impact
+------------------------------------
+
+"Let me explain why this is powerful.
+
+FAKE INTERNAL CONVERSATIONS: PROBE generates machine-to-machine traffic that
+looks like real camera-to-storage server communication. We broadcast fake
+ONVIF WS-Discovery multicasts, RTSP keepalives, and even fake credential
+exchanges. An automated scanner parses this traffic, finds what looks like
+a real camera, and tries to access it. That interaction is the trap.
+
+MULTI-LAYER DECEPTION: We deploy traps at 4 levels:
+  1. Network layer — fake IPs, fake MAC addresses from real camera OUIs
+  2. Application layer — fake RTSP/ONVIF/HTTP service responses
+  3. Credential layer — canary tokens that look like real API keys
+  4. Data layer — fake video storage endpoints
+
+ATTACKER INTENT MODELING: Our AI doesn't just detect — it PREDICTS.
+Using sequential pattern analysis of scan behavior, we classify attacker
+intent in real-time: are they going for cameras? databases? SSH access?
+We deploy the matching decoy before they even reach a real target.
+
+EVIDENCE COLLECTION: Every honeypot interaction captures:
+  - Source IP, MAC, and device fingerprint
+  - All commands and requests attempted
+  - Payload analysis and tool detection
+  - Full timestamp chain for forensic investigation
+
+The result: We didn't just detect the attacker. We made them reveal their
+entire toolkit, their objectives, and their infrastructure — by giving them
+exactly what they were looking for... except it was all fake.
+
+PROBE transforms defense from REACTIVE to PROACTIVE. Instead of waiting
+for an attack to succeed, we CREATE the attack surface, CONTROL what the
+attacker sees, and CAPTURE everything they do.
+
+Thank you."
+
+================================================================================
+KEY TALKING POINTS (if judges ask questions)
+================================================================================
+
+Q: "How is this different from a regular honeypot?"
+A: "Traditional honeypots are static — same IP, same service, same response.
+    PROBE's deception engine is AI-driven and DYNAMIC. It observes attacker
+    behavior in real-time and spawns new traps specifically targeting what
+    the attacker is looking for. The AI predicts intent before the attacker
+    reaches their real target."
+
+Q: "What about false positives?"
+A: "Zero false positives by design. The fake services exist ONLY as traps.
+    No legitimate user or device would ever interact with them. Any
+    interaction is by definition suspicious — either an automated scanner
+    or a malicious actor."
+
+Q: "Can attackers detect your honeypots?"
+A: "We use realistic vendor MACs (Hikvision, Dahua OUIs), authentic protocol
+    banners, and inject fake traffic to make the decoys indistinguishable
+    from real cameras. The bait packets use real ONVIF WS-Discovery multicast
+    addresses and proper RTSP protocol responses."
+
+Q: "What technologies does PROBE use?"
+A: "Backend: Python, Flask, Flask-SocketIO, Scapy for packet capture.
+    Frontend: Chart.js for Kibana-style visualizations, WebSocket for
+    real-time updates. AI: Pattern analysis for behavior prediction and
+    intent classification. Deception: Multi-protocol honeypot framework
+    with dynamic deployment."
+
+================================================================================

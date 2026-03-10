@@ -1,0 +1,28 @@
+# Default values for PROBE sensor-service Helm Chart
+
+replicaCount: 3
+
+image:
+  repository: cypsec/probe-sensor
+  pullPolicy: IfNotPresent
+  tag: "v2.0.0"
+
+# Sensor needs host network and privileged access for raw packet capture
+hostNetwork: true
+securityContext:
+  privileged: true
+  capabilities:
+    add: ["NET_ADMIN", "NET_RAW"]
+
+# Horizontal Pod Autoscaler for high-traffic environments
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 75
+
+env:
+  - name: KAFKA_BROKER
+    value: "kafka-cluster:9092"
+  - name: CAPTURE_INTERFACE
+    value: "eth0"

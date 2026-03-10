@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # Core Infrastructure (Message Bus & State)
+  # ==========================================
+  kafka:
+    image: bitnami/kafka:latest
+    environment:
+      - KAFKA_CFG_NODE_ID=0
+      - KAFKA_CFG_PROCESS_ROLES=controller,broker
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+    ports:
+      - "9092:9092"
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.10.2
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+
+  # ==========================================
+  # PROBE Microservices
+  # ==========================================
+  sensor-service:
+    build: ../services/sensor-service
+    network_mode: host  # Required for raw packet capture
+    privileged: true
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - CAPTURE_INTERFACE=eth0
+    depends_on:
+      - kafka
+
+  identity-service:
+    build: ../services/identity-service
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - kafka
+      - redis
+
+  detection-engine:
+    build: ../services/detection-engine
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+    depends_on:
+      - kafka
+      - elasticsearch
+
+  api-gateway:
+    build: ../services/api-gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+    depends_on:
+      - redis
+      - elasticsearch

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROBE — Real-Time Network Attribution & Threat Intelligence</title>
+    <meta name="description" content="PROBE: Enterprise-grade network forensic attribution, intrusion detection, and active defense platform">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <!-- Premium Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for Data Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Outer ring -->
+                        <circle cx="19" cy="19" r="17" stroke="url(#lg1)" stroke-width="1.5" opacity="0.4"/>
+                        <!-- Middle ring with dash -->
+                        <circle cx="19" cy="19" r="13" stroke="url(#lg2)" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.7">
+                            <animateTransform attributeName="transform" type="rotate" from="0 19 19" to="360 19 19" dur="20s" repeatCount="indefinite"/>
+                        </circle>
+                        <!-- Inner scanning ring -->
+                        <circle cx="19" cy="19" r="9" stroke="url(#lg1)" stroke-width="2" stroke-dasharray="14 42" stroke-linecap="round">
+                            <animateTransform attributeName="transform" type="rotate" from="0 19 19" to="360 19 19" dur="3s" repeatCount="indefinite"/>
+                        </circle>
+                        <!-- Center dot -->
+                        <circle cx="19" cy="19" r="3.5" fill="url(#lg1)"/>
+                        <!-- Scan lines -->
+                        <line x1="19" y1="2" x2="19" y2="7" stroke="url(#lg1)" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                        <line x1="19" y1="31" x2="19" y2="36" stroke="url(#lg1)" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                        <line x1="2" y1="19" x2="7" y2="19" stroke="url(#lg1)" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                        <line x1="31" y1="19" x2="36" y2="19" stroke="url(#lg1)" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                        <!-- Diagonal ticks -->
+                        <line x1="6.5" y1="6.5" x2="9.5" y2="9.5" stroke="url(#lg2)" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+                        <line x1="28.5" y1="6.5" x2="31.5" y2="9.5" stroke="url(#lg2)" stroke-width="1" stroke-linecap="round" opacity="0.3" transform="rotate(90 19 19)"/>
+                        <defs>
+                            <linearGradient id="lg1" x1="0" y1="0" x2="38" y2="38">
+                                <stop offset="0%" stop-color="#00e5ff"/>
+                                <stop offset="50%" stop-color="#00b0ff"/>
+                                <stop offset="100%" stop-color="#7c4dff"/>
+                            </linearGradient>
+                            <linearGradient id="lg2" x1="0" y1="0" x2="38" y2="38">
+                                <stop offset="0%" stop-color="#7c4dff"/>
+                                <stop offset="100%" stop-color="#e040fb"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">PROBE</span>
+                    <span class="logo-subtitle">NETWORK ATTRIBUTION</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-section-label">NETWORK MONITORING</div>
+        <div class="nav-items">
+            <button class="nav-item active" data-panel="dashboard" id="nav-dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Network Overview</span>
+            </button>
+            <button class="nav-item" data-panel="topology" id="nav-topology">
+                <i data-lucide="network"></i>
+                <span>Device Connections</span>
+            </button>
+            <button class="nav-item" data-panel="flows" id="nav-flows">
+                <i data-lucide="activity"></i>
+                <span>Connection Tracking</span>
+            </button>
+        </div>
+
+        <div class="nav-section-label">INTRUSION DETECTION</div>
+        <div class="nav-items">
+            <button class="nav-item" data-panel="alerts" id="nav-alerts">
+                <i data-lucide="shield-alert"></i>
+                <span>Threat Detection</span>
+                <span class="nav-badge" id="alert-badge">0</span>
+            </button>
+            <button class="nav-item" data-panel="hidden" id="nav-hidden">
+                <i data-lucide="venetian-mask"></i>
+                <span>Hidden Activity</span>
+            </button>
+            <button class="nav-item" data-panel="timeline" id="nav-timeline">
+                <i data-lucide="git-pull-request"></i>
+                <span>Attack Timeline</span>
+            </button>
+            <button class="nav-item" data-panel="devices" id="nav-devices">
+                <i data-lucide="cpu"></i>
+                <span>Device Attribution</span>
+            </button>
+        </div>
+
+        <div class="nav-section-label">THREAT PREVENTION</div>
+        <div class="nav-items">
+            <button class="nav-item" data-panel="defense" id="nav-defense">
+                <i data-lucide="shield-half"></i>
+                <span>Active Defense</span>
+            </button>
+            <button class="nav-item" data-panel="cases" id="nav-cases">
+                <i data-lucide="briefcase"></i>
+                <span>Investigation Cases</span>
+            </button>
+            <button class="nav-item" data-panel="killchain" id="nav-killchain">
+                <i data-lucide="link"></i>
+                <span>Kill Chain</span>
+            </button>
+            <button class="nav-item" data-panel="forensic" id="nav-forensic">
+                <i data-lucide="file-text"></i>
+                <span>DFIR Report</span>
+            </button>
+            <button class="nav-item" data-panel="honeypot" id="nav-honeypot">
+                <i data-lucide="bug"></i>
+                <span>AI Honeypot</span>
+                <span class="nav-badge" id="honeypot-badge">0</span>
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="engine-status">
+                <div class="engine-status-row">
+                    <div class="mode-dot" id="engine-dot"></div>
+                    <span id="engine-mode-text">INITIALIZING</span>
+                </div>
+                <div class="engine-stats-row">
+                    <span id="sidebar-pps">0 pkt/s</span>
+                    <span id="sidebar-total-packets">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h1 id="page-title">Network Overview</h1>
+            </div>
+            <div class="top-bar-right">
+                <div class="sim-controls" id="sim-controls">
+                    <button class="btn btn-simulate" id="btn-simulate-attack" title="Launch attack scenario">
+                        <i data-lucide="zap"></i> LAUNCH SIMULATION
+                    </button>
+                    <button class="btn btn-sim-stop" id="btn-sim-stop" title="Stop simulation" style="display:none">
+                        <i data-lucide="square"></i> ABORT
+                    </button>
+                    <span class="sim-status-indicator" id="sim-status-indicator" style="display:none"><div class="live-dot" style="background:var(--red);box-shadow: 0 0 6px var(--red)"></div> ACTIVE</span>
+                </div>
+                <div class="theme-switch-wrapper">
+                    <button class="btn btn-icon" id="theme-toggle" title="Toggle Light/Dark Mode">
+                        <i data-lucide="sun" id="theme-icon"></i>
+                    </button>
+                </div>
+                <div class="threat-level-indicator" id="threat-level-indicator">
+                    <span class="threat-level-label">THREAT LEVEL</span>
+                    <span class="threat-level-value" id="threat-level-value">LOW</span>
+                </div>
+                <div class="live-indicator" id="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>LIVE</span>
+                </div>
+                <div class="top-bar-time" id="top-bar-time"></div>
+            </div>
+        </header>
+
+        <!-- Dashboard / Command Center — Kibana-Inspired Layout -->
+        <section class="panel active" id="panel-dashboard">
+
+            <!-- KPI Metrics Bar -->
+            <div class="kpi-metrics-bar" id="kpi-metrics-bar">
+                <div class="kpi-metric">
+                    <span class="kpi-metric-value" id="kpi-device-count">0</span>
+                    <span class="kpi-metric-label">DEVICES</span>
+                </div>
+                <div class="kpi-metric">
+                    <span class="kpi-metric-value" id="kpi-flow-count">0</span>
+                    <span class="kpi-metric-label">SESSIONS</span>
+                </div>
+                <div class="kpi-metric">
+                    <span class="kpi-metric-value kpi-alert-val" id="kpi-alert-count">0</span>
+                    <span class="kpi-metric-label">ALERTS</span>
+                </div>
+                <div class="kpi-metric">
+                    <span class="kpi-metric-value" id="kpi-packet-rate">0</span>
+                    <span class="kpi-metric-label">PKT/S</span>
+                </div>
+                <div class="kpi-metric">
+                    <span class="kpi-metric-value" id="kpi-blocked-count">0</span>
+                    <span class="kpi-metric-label">BLOCKED</span>
+                </div>
+                <div class="kpi-metric kpi-risk-metric">
+                    <span class="kpi-metric-value" id="kpi-avg-score">0</span>
+                    <span class="kpi-metric-label">RISK SCORE</span>
+                </div>
+            </div>
+
+            <!-- Row 1: Events Over Time + World Map -->
+            <div class="dash-row-1">
+                <div class="card dash-events-card">
+                    <div class="card-header">
+                        <h3>Events Over Time</h3>
+                        <div class="card-header-right">
+                            <span class="chart-legend-inline">
+                                <span class="cl-dot" style="background:#3cbea3"></span>TCP
+                                <span class="cl-dot" style="background:#3b86c8"></span>UDP
+                                <span class="cl-dot" style="background:#e5a038"></span>HTTP
+                                <span class="cl-dot" style="background:#d35e5e"></span>DNS
+                                <span class="cl-dot" style="background:#9b59b6"></span>SSH
+                            </span>
+                            <span class="live-tag">● LIVE</span>
+                        </div>
+                    </div>
+                    <div class="card-body dash-chart-body">
+                        <canvas id="chart-events-time"></canvas>
+                    </div>
+                </div>
+                <div class="card dash-map-card">
+                    <div class="card-header">
+                        <h3>Map</h3>
+                        <span class="live-tag pulse-icon">● LIVE</span>
+                    </div>
+                    <div class="card-body map-body" style="position: relative; overflow: hidden; background: #0d0c12;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/ec/World_map_blank_without_borders.svg" class="world-map-svg" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0.18; filter: invert(1) brightness(1.2) hue-rotate(160deg); pointer-events: none;">
+                        <div id="threat-map-dots" style="position: absolute; inset: 0; pointer-events: none;">
+                            <div class="empty-state-sm" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                                <i data-lucide="scan" class="pulse-icon slow" style="width: 48px; height: 48px; opacity: 0.15"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Mini Chart Cards -->
+            <div class="dash-row-2">
+                <div class="card dash-mini-card">
+                    <div class="card-header">
+                        <h3>Protocols</h3>
+                    </div>
+                    <div class="card-body dash-mini-body">
+                        <canvas id="chart-protocols"></canvas>
+                        <div class="mini-chart-center" id="protocol-pct">—</div>
+                    </div>
+                </div>
+                <div class="card dash-mini-card">
+                    <div class="card-header">
+                        <h3>Traffic Volume</h3>
+                    </div>
+                    <div class="card-body dash-mini-body">
+                        <canvas id="chart-volume"></canvas>
+                        <div class="mini-chart-center" id="volume-pct">—</div>
+                    </div>
+                </div>
+                <div class="card dash-mini-card">
+                    <div class="card-header">
+                        <h3>Top Destinations</h3>
+                    </div>
+                    <div class="card-body dash-mini-body">
+                        <canvas id="chart-top-dst"></canvas>
+                    </div>
+                </div>
+                <div class="card dash-mini-card">
+                    <div class="card-header">
+                        <h3>Top Sources</h3>
+                    </div>
+                    <div class="card-body dash-mini-body">
+                        <canvas id="chart-top-src"></canvas>
+                    </div>
+                </div>
+                <div class="card dash-mini-card">
+                    <div class="card-header">
+                        <h3>Geo Pairs</h3>
+                    </div>
+                    <div class="card-body dash-mini-body">
+                        <canvas id="chart-geo-pairs"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: All Events Table -->
+            <div class="dash-row-3">
+                <div class="card dash-events-table-card">
+                    <div class="card-header">
+                        <h3>All Events</h3>
+                        <div class="card-header-right">
+                            <span class="events-count" id="events-table-count">0 to 0 of 0 available</span>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding:0; overflow:hidden;">
+                        <div class="events-table-wrap">
+                            <table class="events-table" id="events-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Protocol</th>
+                                        <th>Source</th>
+                                        <th>Destination</th>
+                                        <th>Bytes</th>
+                                        <th>Port</th>
+                                        <th>Risk</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="events-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Topology Panel -->
+        <section class="panel" id="panel-topology">
+            <div class="topology-controls">
+                <button class="btn btn-sm" id="topology-refresh">↻ Refresh</button>
+                <span class="topology-legend">
+                    <span class="legend-item"><span class="legend-dot safe"></span>Safe</span>
+                    <span class="legend-item"><span class="legend-dot warning"></span>Suspicious</span>
+                    <span class="legend-item"><span class="legend-dot danger"></span>Critical</span>
+                    <span class="legend-item"><span class="legend-dot blocked"></span>Quarantined</span>
+                </span>
+            </div>
+            <canvas id="topology-canvas"></canvas>
+        </section>
+
+        <!-- Flows Panel -->
+        <section class="panel" id="panel-flows">
+            <div class="flows-grid" id="flows-grid">
+                <div class="empty-state">Loading flow data...</div>
+            </div>
+        </section>
+
+        <!-- Alerts Panel -->
+        <section class="panel" id="panel-alerts">
+            <div class="alerts-controls">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-severity="ALL">All</button>
+                    <button class="filter-btn" data-severity="CRITICAL">Critical</button>
+                    <button class="filter-btn" data-severity="HIGH">High</button>
+                    <button class="filter-btn" data-severity="MEDIUM">Medium</button>
+                </div>
+            </div>
+            <div class="alerts-list" id="alerts-list">
+                <div class="empty-state">Scanning for threats...</div>
+            </div>
+        </section>
+
+        <!-- Timeline Panel -->
+        <section class="panel" id="panel-timeline">
+            <div class="timeline-container" id="timeline-container">
+                <div class="empty-state">Reconstructing attack timeline...</div>
+            </div>
+        </section>
+
+        <!-- Devices Panel -->
+        <section class="panel" id="panel-devices">
+            <div class="devices-table-container">
+                <table class="devices-table" id="devices-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Hostname</th>
+                            <th>IP Address</th>
+                            <th>MAC</th>
+                            <th>Vendor</th>
+                            <th>OS</th>
+                            <th>Type</th>
+                            <th>Packets</th>
+                            <th>Threat Score</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devices-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Hidden Activity Panel -->
+        <section class="panel" id="panel-hidden">
+            <div class="hidden-header">
+                <h2>Hidden & Masked Activity Detection</h2>
+                <p style="font-size:0.75rem;color:var(--text-dim);margin-top:4px">Detecting connections through TOR, VPN, proxy, and spoofed identities</p>
+            </div>
+            <div class="hidden-grid">
+                <div class="card">
+                    <div class="card-header"><h3>🕵 TOR Exit Node Connections</h3></div>
+                    <div class="card-body" id="hidden-tor-list">
+                        <div class="empty-state-sm">Scanning for TOR connections...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>🛡 VPN / Proxy Detection</h3></div>
+                    <div class="card-body" id="hidden-vpn-list">
+                        <div class="empty-state-sm">Analyzing connection patterns...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>🎭 MAC/IP Spoofing Alerts</h3></div>
+                    <div class="card-body" id="hidden-spoof-list">
+                        <div class="empty-state-sm">Monitoring for identity masking...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>📊 Masked Activity Summary</h3></div>
+                    <div class="card-body" id="hidden-summary">
+                        <div class="empty-state-sm">Aggregating intelligence...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Defense Panel -->
+        <section class="panel" id="panel-defense">
+            <div class="defense-header">
+                <h2>🛡 Active Defense — Threat Prevention</h2>
+                <p style="font-size:0.75rem;color:var(--text-dim);margin-top:4px">Real-time termination and blocking of malicious connections</p>
+            </div>
+            <div class="defense-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⛔ Quarantined Devices</h3>
+                        <span class="nav-badge visible" id="blocked-badge" style="display:inline">0</span>
+                    </div>
+                    <div class="card-body" id="defense-blocked-list">
+                        <div class="empty-state-sm">No devices quarantined</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>🚫 Blocked Connections</h3></div>
+                    <div class="card-body" id="defense-connections">
+                        <div class="empty-state-sm">No connections blocked</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>⚡ Quick Actions</h3></div>
+                    <div class="card-body">
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <button class="btn btn-danger" style="width:100%" onclick="blockHighestThreat()">Block Highest Threat Device</button>
+                            <button class="btn btn-danger" style="width:100%" onclick="blockAllCritical()">Quarantine All Critical Devices</button>
+                            <button class="btn" style="width:100%" onclick="unblockAll()">Unblock All Devices</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>📋 Defense Log</h3></div>
+                    <div class="card-body" id="defense-log">
+                        <div class="empty-state-sm">No defense actions taken yet</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Forensic Report Panel -->
+        <section class="panel" id="panel-forensic">
+            <div class="forensic-controls">
+                <select id="forensic-device-select" class="select-input"><option value="">Select device for investigation...</option></select>
+                <button class="btn btn-primary" id="generate-report-btn">⚡ Generate DFIR Report</button>
+            </div>
+            <div class="forensic-report" id="forensic-report-content">
+                <div class="empty-state">Select a target device to generate a Digital Forensics & Incident Response report</div>
+            </div>
+        </section>
+
+        <!-- AI Deception Engine Panel -->
+        <section class="panel" id="panel-honeypot">
+            <div class="honeypot-header">
+                <h2>🧠 AI Deception Engine</h2>
+                <p style="font-size:0.75rem;color:var(--text-dim);margin-top:4px">AI-driven deception system that monitors traffic, predicts attacker intent, deploys dynamic honeypots, and captures evidence — creating fake conversations only machine agents interact with</p>
+            </div>
+            <div class="honeypot-deploy-bar">
+                <button class="btn btn-simulate" id="btn-deploy-rtsp-trap">🎥 RTSP Trap</button>
+                <button class="btn btn-simulate" id="btn-deploy-onvif-trap">📡 ONVIF Trap</button>
+                <button class="btn btn-simulate" id="btn-deploy-mjpeg-trap">📸 MJPEG Trap</button>
+                <button class="btn btn-simulate" id="btn-deploy-camera-admin">🔐 Camera Admin</button>
+                <button class="btn btn-simulate" id="btn-deploy-ssh-trap">🖥️ SSH Trap</button>
+                <button class="btn btn-simulate" id="btn-deploy-api-trap">🌐 API Trap</button>
+                <button class="btn btn-simulate" id="btn-deploy-db-trap">🗄️ DB Trap</button>
+                <button class="btn btn-simulate" id="btn-deploy-cred-trap">🔑 Canary Creds</button>
+                <button class="btn btn-primary" id="btn-simulate-detection">⚡ Simulate Detection</button>
+            </div>
+
+            <!-- Row 1: Traps + Detections -->
+            <div class="honeypot-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🕸 Active Traps</h3>
+                        <span class="nav-badge visible" id="trap-count-badge" style="display:inline">0</span>
+                    </div>
+                    <div class="card-body" id="honeypot-traps-list" style="max-height:250px;overflow-y:auto">
+                        <div class="empty-state-sm">Auto-deploying traps...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🚨 AI Scout Detections</h3>
+                        <span class="nav-badge visible" id="detection-count-badge" style="display:inline; background: var(--red);">0</span>
+                    </div>
+                    <div class="card-body" id="honeypot-detections-list" style="max-height:250px;overflow-y:auto">
+                        <div class="empty-state-sm">Waiting for trap interactions...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: AI Prediction + Attacker Profile -->
+            <div class="honeypot-grid" style="margin-top:12px">
+                <div class="card" style="border-left:3px solid var(--cyan)">
+                    <div class="card-header"><h3>🤖 AI Prediction</h3></div>
+                    <div class="card-body" id="ai-prediction-card">
+                        <div class="empty-state-sm">AI analyzing scan patterns...</div>
+                    </div>
+                </div>
+                <div class="card" style="border-left:3px solid var(--magenta)">
+                    <div class="card-header"><h3>👤 Attacker Profile</h3></div>
+                    <div class="card-body" id="attacker-profile-card">
+                        <div class="empty-state-sm">No attacker profiled yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: Evidence + Analytics + Canary -->
+            <div class="honeypot-grid" style="margin-top:12px;grid-template-columns:1fr 1fr 1fr">
+                <div class="card">
+                    <div class="card-header"><h3>🔍 Evidence Collection</h3></div>
+                    <div class="card-body" id="evidence-feed" style="max-height:200px;overflow-y:auto">
+                        <div class="empty-state-sm">Evidence captured on trap interaction</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>📊 Deception Analytics</h3></div>
+                    <div class="card-body" id="honeypot-analytics">
+                        <div class="hp-stat-row"><span>Traps Deployed</span><span id="hp-traps-total">0</span></div>
+                        <div class="hp-stat-row"><span>AI-Deployed Traps</span><span id="hp-ai-deploys" style="color:var(--cyan)">0</span></div>
+                        <div class="hp-stat-row"><span>Interactions</span><span id="hp-interactions-total">0</span></div>
+                        <div class="hp-stat-row"><span>AI Scouts Caught</span><span id="hp-scouts-caught" style="color:var(--red)">0</span></div>
+                        <div class="hp-stat-row"><span>Evidence Items</span><span id="hp-evidence-count">0</span></div>
+                        <div class="hp-stat-row"><span>Profiles Built</span><span id="hp-profiles-count">0</span></div>
+                        <div class="hp-stat-row"><span>Canary Tokens</span><span id="hp-canary-count">0</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>🔑 Canary Tokens</h3></div>
+                    <div class="card-body" id="honeypot-canary-list" style="max-height:200px;overflow-y:auto">
+                        <div class="empty-state-sm">Generating canary credentials...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kill Chain Panel -->
+        <section class="panel" id="panel-killchain">
+            <div class="killchain-header">
+                <h2>Cyber Kill Chain — Attack Lifecycle Mapping</h2>
+                <p class="killchain-subtitle">Based on Lockheed Martin Kill Chain + MITRE ATT&CK Framework</p>
+            </div>
+            <div class="killchain-stages" id="killchain-stages">
+                <div class="kc-stage" data-stage="recon" id="kc-recon">
+                    <div class="kc-stage-icon">🔍</div>
+                    <div class="kc-stage-info">
+                        <div class="kc-stage-name">Reconnaissance</div>
+                        <div class="kc-stage-mitre">T1595 — Active Scanning</div>
+                    </div>
+                    <div class="kc-stage-status" id="kc-recon-status">—</div>
+                    <div class="kc-stage-count" id="kc-recon-count">0</div>
+                </div>
+                <div class="kc-connector"></div>
+                <div class="kc-stage" data-stage="credential" id="kc-credential">
+                    <div class="kc-stage-icon">🔓</div>
+                    <div class="kc-stage-info">
+                        <div class="kc-stage-name">Credential Access</div>
+                        <div class="kc-stage-mitre">T1110 — Brute Force</div>
+                    </div>
+                    <div class="kc-stage-status" id="kc-credential-status">—</div>
+                    <div class="kc-stage-count" id="kc-credential-count">0</div>
+                </div>
+                <div class="kc-connector"></div>
+                <div class="kc-stage" data-stage="lateral" id="kc-lateral">
+                    <div class="kc-stage-icon">🔀</div>
+                    <div class="kc-stage-info">
+                        <div class="kc-stage-name">Lateral Movement</div>
+                        <div class="kc-stage-mitre">T1021 — Remote Services</div>
+                    </div>
+                    <div class="kc-stage-status" id="kc-lateral-status">—</div>
+                    <div class="kc-stage-count" id="kc-lateral-count">0</div>
+                </div>
+                <div class="kc-connector"></div>
+                <div class="kc-stage" data-stage="c2" id="kc-c2">
+                    <div class="kc-stage-icon">📡</div>
+                    <div class="kc-stage-info">
+                        <div class="kc-stage-name">Command & Control</div>
+                        <div class="kc-stage-mitre">T1071 / T1571 — C2 Beacon / DNS Tunnel</div>
+                    </div>
+                    <div class="kc-stage-status" id="kc-c2-status">—</div>
+                    <div class="kc-stage-count" id="kc-c2-count">0</div>
+                </div>
+                <div class="kc-connector"></div>
+                <div class="kc-stage" data-stage="exfil" id="kc-exfil">
+                    <div class="kc-stage-icon">📤</div>
+                    <div class="kc-stage-info">
+                        <div class="kc-stage-name">Exfiltration</div>
+                        <div class="kc-stage-mitre">T1041 — Exfiltration Over C2</div>
+                    </div>
+                    <div class="kc-stage-status" id="kc-exfil-status">—</div>
+                    <div class="kc-stage-count" id="kc-exfil-count">0</div>
+                </div>
+                <div class="kc-connector"></div>
+                <div class="kc-stage" data-stage="impact" id="kc-impact">
+                    <div class="kc-stage-icon">💥</div>
+                    <div class="kc-stage-info">
+                        <div class="kc-stage-name">Impact</div>
+                        <div class="kc-stage-mitre">T1499 — Denial of Service</div>
+                    </div>
+                    <div class="kc-stage-status" id="kc-impact-status">—</div>
+                    <div class="kc-stage-count" id="kc-impact-count">0</div>
+                </div>
+            </div>
+            <div class="killchain-campaign" id="killchain-campaign">
+                <div class="card">
+                    <div class="card-header"><h3>📋 Active Attack Campaign</h3></div>
+                    <div class="card-body" id="campaign-details">
+                        <div class="empty-state-sm">No campaign correlated yet</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 9: Investigation Cases -->
+        <section class="panel" id="panel-cases">
+            <div class="card" style="flex:1;display:flex;flex-direction:column">
+                <div class="card-header" style="justify-content:space-between">
+                    <h2>Active Investigation Cases</h2>
+                    <button class="btn btn-sm btn-simulate" onclick="alert('Creating new manual case...')">Create Case</button>
+                </div>
+                <div class="card-body" id="cases-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:15px;">
+                    <!-- Cases will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulate Attack Modal -->
+        <div class="modal-overlay" id="simulate-modal-overlay">
+            <div class="modal" style="max-width:520px">
+                <div class="modal-header">
+                    <h2>⚡ Launch Attack Simulation</h2>
+                    <button class="modal-close" id="simulate-modal-close">×</button>
+                </div>
+                <div class="modal-body">
+                    <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px">Select an attack scenario to simulate in real-time. Attacks will generate live alerts, modify threat scores, and populate the kill chain.</p>
+                    <div class="sim-scenarios" id="sim-scenarios">
+                        <button class="sim-scenario-btn" data-scenario="full_demo">
+                            <span class="sim-icon">🎯</span>
+                            <span class="sim-name">Full Attack Chain</span>
+                            <span class="sim-desc">Port scan → Brute force → DNS tunnel → Lateral movement → Exfiltration → C2 beacon</span>
+                        </button>
+                        <button class="sim-scenario-btn" data-scenario="port_scan">
+                            <span class="sim-icon">🔍</span>
+                            <span class="sim-name">Port Scan</span>
+                            <span class="sim-desc">Aggressive port scan on internal hosts</span>
+                        </button>
+                        <button class="sim-scenario-btn" data-scenario="brute_force">
+                            <span class="sim-icon">🔓</span>
+                            <span class="sim-name">Brute Force</span>
+                            <span class="sim-desc">SSH/RDP credential brute force attack</span>
+                        </button>
+                        <button class="sim-scenario-btn" data-scenario="dns_tunneling">
+                            <span class="sim-icon">🕳</span>
+                            <span class="sim-name">DNS Tunneling</span>
+                            <span class="sim-desc">Data exfiltration via encoded DNS queries</span>
+                        </button>
+                        <button class="sim-scenario-btn" data-scenario="lateral_movement">
+                            <span class="sim-icon">🔀</span>
+                            <span class="sim-name">Lateral Movement</span>
+                            <span class="sim-desc">SSH + SMB pivot through multiple hosts</span>
+                        </button>
+                        <button class="sim-scenario-btn" data-scenario="data_exfiltration">
+                            <span class="sim-icon">📤</span>
+                            <span class="sim-name">Data Exfiltration</span>
+                            <span class="sim-desc">Large HTTPS upload to C2 server</span>
+                        </button>
+                    </div>
+                    <div id="sim-status" style="margin-top:12px;font-family:var(--f-mono);font-size:0.72rem;color:var(--green);display:none">
+                        ⚡ Simulation launched! Watch the dashboard for live results.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forensic Evidence Modal -->
+        <div class="modal-overlay" id="evidence-modal-overlay">
+            <div class="modal" id="evidence-modal" style="max-width:600px;">
+                <div class="modal-header">
+                    <h2>Forensic Evidence</h2>
+                    <button class="modal-close" id="evidence-modal-close">×</button>
+                </div>
+                <div class="modal-body" id="evidence-modal-body">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Detail Modal -->
+        <div class="modal-overlay" id="device-modal-overlay">
+            <div class="modal" id="device-modal">
+                <div class="modal-header">
+                    <h2 id="modal-device-title">Device Investigation</h2>
+                    <button class="modal-close" id="modal-close">×</button>
+                </div>
+                <div class="modal-body" id="modal-body"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="main.js"></script>
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

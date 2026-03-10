@@ -139,14 +139,15 @@ def init_engine(mode="simulate", interface=None):
 
     # Start simulation if in simulate mode
     if mode == "simulate":
+        # Initialize simulator for demo data (but keep it quiet until user scripts run)
         simulator = TrafficSimulator(sensor)
-        simulator.start_background_traffic()
-        # Start attack scenario after 5 seconds
-        def delayed_attack():
-            time.sleep(5)
-            if simulator and simulator.running:
-                simulator.start_attack_scenario("full_demo")
-        threading.Thread(target=delayed_attack, daemon=True).start()
+        # simulator.start_background_traffic() # DISABLED: User wants a clean dashboard
+        # Start attack scenario after 5 seconds (DISABLED for user's clean live demo)
+        # def delayed_attack():
+        #     time.sleep(5)
+        #     if simulator and simulator.running:
+        #         simulator.start_attack_scenario("full_demo")
+        # threading.Thread(target=delayed_attack, daemon=True).start()
 
     # Start periodic alert emission
     def emit_alerts_periodically():
